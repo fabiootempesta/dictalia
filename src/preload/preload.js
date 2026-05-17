@@ -24,6 +24,12 @@ contextBridge.exposeInMainWorld('api', {
     return () => ipcRenderer.removeListener('hotkey:toggle', handler);
   },
 
+  onCancel: (callback) => {
+    const handler = () => callback();
+    ipcRenderer.on('hotkey:cancel', handler);
+    return () => ipcRenderer.removeListener('hotkey:cancel', handler);
+  },
+
   onHotkeyError: (callback) => {
     const handler = (_e, message) => callback(message);
     ipcRenderer.on('hotkey:error', handler);

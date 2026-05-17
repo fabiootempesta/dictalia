@@ -4,7 +4,7 @@ const os = require('os');
 const fs = require('fs');
 const { registerIpcHandlers } = require('./ipc');
 const { getSettings } = require('./store');
-const { registerHotkey, unregisterHotkey } = require('./hotkey');
+const { registerHotkey, unregisterHotkey, registerCancel, unregisterCancel } = require('./hotkey');
 const { createTray, updateState: updateTrayState, destroyTray } = require('./tray');
 const { showOverlay, hideOverlay, destroyOverlay } = require('./overlay');
 
@@ -29,6 +29,14 @@ function emitToggle() {
   if (mainWindow && !mainWindow.isDestroyed()) {
     if (!mainWindow.webContents.isLoading()) {
       mainWindow.webContents.send('hotkey:toggle');
+    }
+  }
+}
+
+function emitCancel() {
+  if (mainWindow && !mainWindow.isDestroyed()) {
+    if (!mainWindow.webContents.isLoading()) {
+      mainWindow.webContents.send('hotkey:cancel');
     }
   }
 }
@@ -122,6 +130,12 @@ function handleStateUpdate(payload) {
   if (!payload) return;
   const state = payload.state;
   updateTrayState(trayActions, state);
+
+  if (state === 'recording') {
+    registerCancel('Escape', emitCancel);
+  } else {
+    unregisterCancel();
+  }
 
   const settings = getSettings();
   if (!settings.showOverlay) {

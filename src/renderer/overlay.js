@@ -22,9 +22,9 @@ function formatDuration(ms) {
 
 function startTimer() {
   recordingStart = Date.now();
-  subtitleEl.textContent = '0:00';
+  subtitleEl.textContent = 'ESC cancela · 0:00';
   timerInterval = setInterval(() => {
-    subtitleEl.textContent = formatDuration(Date.now() - recordingStart);
+    subtitleEl.textContent = 'ESC cancela · ' + formatDuration(Date.now() - recordingStart);
   }, 250);
 }
 

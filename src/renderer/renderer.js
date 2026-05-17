@@ -49,6 +49,7 @@ let audioChunks = [];
 let mediaStream = null;
 let resetTimer = null;
 let busyTranscription = false;
+let isCancelled = false;
 
 function pickMimeType() {
   const candidates = [
@@ -165,6 +166,13 @@ async function handleRecordingStop() {
   const mimeType = mediaRecorder ? mediaRecorder.mimeType : 'audio/webm';
   stopMediaStream();
 
+  if (isCancelled) {
+    isCancelled = false;
+    audioChunks = [];
+    setState('idle');
+    return;
+  }
+
   const blob = new Blob(audioChunks, { type: mimeType });
   audioChunks = [];
 
@@ -194,6 +202,17 @@ function toggle() {
     stopRecording();
   } else {
     startRecording();
+  }
+}
+
+function cancelRecording() {
+  if (state !== 'recording' || !mediaRecorder) return;
+  isCancelled = true;
+  try { mediaRecorder.stop(); } catch {
+    stopMediaStream();
+    audioChunks = [];
+    isCancelled = false;
+    setState('idle');
   }
 }
 
@@ -342,6 +361,7 @@ function bindEvents() {
   });
 
   window.api.onToggle(() => toggle());
+  window.api.onCancel(() => cancelRecording());
   window.api.onHotkeyError((msg) => {
     setState('error', { message: msg, tone: 'error' });
   });
