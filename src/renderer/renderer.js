@@ -19,6 +19,9 @@ const els = {
   hotkey: document.getElementById('setting-hotkey'),
   language: document.getElementById('setting-language'),
   notifications: document.getElementById('setting-notifications'),
+  overlay: document.getElementById('setting-overlay'),
+  autostart: document.getElementById('setting-autostart'),
+  closeToTray: document.getElementById('setting-close-to-tray'),
   prompt: document.getElementById('setting-prompt'),
   resetPrompt: document.getElementById('reset-prompt'),
   settingsFeedback: document.getElementById('settings-feedback'),
@@ -68,6 +71,10 @@ function setState(next, payload = {}) {
   els.recordBtn.dataset.state = next;
   els.statusPill.dataset.state = next;
   els.statusText.textContent = STATUS_LABELS[next] || next;
+
+  if (window.api && window.api.notifyState) {
+    window.api.notifyState({ state: next, message: payload.message });
+  }
 
   clearTimeout(resetTimer);
 
@@ -261,6 +268,9 @@ async function loadSettings() {
   els.hotkey.value = s.hotkey;
   els.language.value = s.language || '';
   els.notifications.checked = !!s.notificationsEnabled;
+  els.overlay.checked = !!s.showOverlay;
+  els.autostart.checked = !!s.autoStart;
+  els.closeToTray.checked = !!s.closeToTray;
   els.prompt.value = s.contextPrompt || '';
   els.hotkeyDisplay.textContent = s.hotkey;
 }
@@ -279,12 +289,16 @@ async function saveSettings(event) {
     hotkey: els.hotkey.value.trim(),
     language: els.language.value.trim(),
     notificationsEnabled: els.notifications.checked,
+    showOverlay: els.overlay.checked,
+    autoStart: els.autostart.checked,
+    closeToTray: els.closeToTray.checked,
     contextPrompt: els.prompt.value
   };
 
   try {
     const saved = await window.api.saveSettings(partial);
     els.hotkeyDisplay.textContent = saved.hotkey;
+    els.autostart.checked = !!saved.autoStart;
     showSettingsFeedback('Configurações salvas.', 'success');
   } catch (err) {
     const msg = err && err.message ? err.message : 'Falha ao salvar.';
@@ -330,6 +344,9 @@ function bindEvents() {
   window.api.onToggle(() => toggle());
   window.api.onHotkeyError((msg) => {
     setState('error', { message: msg, tone: 'error' });
+  });
+  window.api.onNavigate((target) => {
+    if (target === 'settings') setActiveTab('settings');
   });
 }
 

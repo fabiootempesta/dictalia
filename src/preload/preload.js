@@ -13,6 +13,11 @@ contextBridge.exposeInMainWorld('api', {
   transcribe: (audioBuffer, mimeType) => ipcRenderer.invoke('transcribe', audioBuffer, mimeType),
   copyText: (text) => ipcRenderer.invoke('clipboard:write', text),
 
+  notifyState: (payload) => ipcRenderer.send('state:update', payload),
+
+  quitApp: () => ipcRenderer.invoke('app:quit'),
+  showMainWindow: () => ipcRenderer.invoke('app:show'),
+
   onToggle: (callback) => {
     const handler = () => callback();
     ipcRenderer.on('hotkey:toggle', handler);
@@ -20,8 +25,14 @@ contextBridge.exposeInMainWorld('api', {
   },
 
   onHotkeyError: (callback) => {
-    const handler = (_event, message) => callback(message);
+    const handler = (_e, message) => callback(message);
     ipcRenderer.on('hotkey:error', handler);
     return () => ipcRenderer.removeListener('hotkey:error', handler);
+  },
+
+  onNavigate: (callback) => {
+    const handler = (_e) => callback('settings');
+    ipcRenderer.on('navigate:settings', handler);
+    return () => ipcRenderer.removeListener('navigate:settings', handler);
   }
 });

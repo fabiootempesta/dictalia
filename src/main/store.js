@@ -7,7 +7,11 @@ const DEFAULT_SETTINGS = {
   hotkey: 'Alt+Q',
   language: 'pt',
   notificationsEnabled: true,
-  contextPrompt: DEFAULT_PROMPT
+  contextPrompt: DEFAULT_PROMPT,
+  autoStart: false,
+  showOverlay: true,
+  startMinimized: false,
+  closeToTray: true
 };
 
 const HISTORY_LIMIT = 20;

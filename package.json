@@ -8,10 +8,11 @@
   "scripts": {
     "start": "electron .",
     "dev": "electron . --enable-logging",
-    "build": "electron-builder",
-    "build:win": "electron-builder --win",
-    "build:linux": "electron-builder --linux",
-    "build:all": "electron-builder -wl"
+    "icons": "node scripts/build-icons.js",
+    "build": "npm run icons && electron-builder",
+    "build:win": "npm run icons && electron-builder --win",
+    "build:linux": "npm run icons && electron-builder --linux",
+    "build:all": "npm run icons && electron-builder -wl"
   },
   "dependencies": {
     "electron-store": "8.2.0",
